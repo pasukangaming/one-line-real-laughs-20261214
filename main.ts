@@ -21,6 +21,14 @@ function validate(line: string): void {
   if (/[\r\n]/.test(line)) {
     throw new Error("entry must be a single line");
   }
+  if (line !== line.trim()) {
+    throw new Error("entry must not start or end with white space");
+  }
+  // The gate counts characters of UTF-8 text; make sure the line
+  // round-trips through UTF-8 unchanged (no lone surrogates).
+  if (Buffer.from(line, "utf8").toString("utf8") !== line) {
+    throw new Error("entry is not clean UTF-8 text");
+  }
 }
 
 function main(): void {
